@@ -8,6 +8,9 @@
   <meta property="og:title" content="MathFlip Pro 6 — Lật Thẻ Toán Lớp 6 &amp; Ngân Hàng Đề" />
   <meta property="og:description" content="Trò chơi học tập lật thẻ ghép cặp Toán lớp 6 (Kết nối tri thức) với 100 câu hỏi chuẩn, 5 giao diện đa sắc độ, danh sách 9 lớp 6/1–6/9 và thi đấu đối kháng." />
   <meta property="og:type" content="website" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@800;900&display=swap" rel="stylesheet" />
   <style>
     :root {
       --bg: #0b221a;
@@ -41,6 +44,10 @@
       --team-b-bg: rgba(245, 158, 11, 0.2);
       --team-b-border: #fbbf24;
       --toggle-on: #10b981;
+      --banner-from: #a7f3d0;
+      --banner-mid: #34d399;
+      --banner-to: #2dd4bf;
+      --banner-glow: rgba(52, 211, 153, 0.42);
     }
 
     * { box-sizing: border-box; }
@@ -75,8 +82,8 @@
     .header-inner {
       max-width: 1280px;
       margin: 0 auto;
-      height: 64px;
-      padding: 0 16px;
+      min-height: 64px;
+      padding: 8px 16px;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -95,6 +102,7 @@
       padding: 4px 6px;
       border-radius: 10px;
       white-space: nowrap;
+      flex-shrink: 0;
     }
     .brand-badge {
       width: 32px;
@@ -108,6 +116,44 @@
       font-size: 14px;
       box-shadow: 0 2px 8px rgba(0, 0, 0, 0.28);
       border: 1px solid rgba(255, 255, 255, 0.28);
+    }
+    .header-banner {
+      flex: 1;
+      min-width: 0;
+      text-align: center;
+      padding: 2px 8px;
+    }
+    .banner-display-text {
+      display: inline-block;
+      font-family: 'Montserrat', 'Segoe UI', system-ui, -apple-system, sans-serif;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: 0.045em;
+      line-height: 1.22;
+      background: linear-gradient(90deg, var(--banner-from) 0%, var(--banner-mid) 52%, var(--banner-to) 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      filter: drop-shadow(0 0 12px var(--banner-glow));
+      transition: filter 0.25s ease;
+    }
+    .header-banner .banner-display-text {
+      font-size: clamp(13px, 1.45vw, 19px);
+    }
+    @media (max-width: 960px) {
+      .header-inner {
+        flex-wrap: wrap;
+        row-gap: 6px;
+      }
+      .header-banner {
+        order: 3;
+        flex: 1 0 100%;
+        padding: 4px 4px 2px;
+        border-top: 1px solid rgba(255, 255, 255, 0.08);
+      }
+      .header-banner .banner-display-text {
+        font-size: clamp(12.5px, 3.2vw, 16px);
+      }
     }
     .header-actions {
       display: flex;
@@ -677,16 +723,16 @@
 
     /* 3D Flip Card */
     .card-slot {
-      perspective: 1100px;
+      perspective: 1200px;
       min-height: 112px;
-      transition: opacity 0.45s ease, transform 0.45s ease;
+      transition: opacity 0.46s ease, transform 0.46s cubic-bezier(0.34, 1.56, 0.64, 1);
     }
     .board-grid.cols-6 .card-slot { min-height: 98px; }
     @media (max-width: 520px) { .card-slot { min-height: 86px; } }
 
     .card-slot.vanished {
       opacity: 0;
-      transform: scale(0);
+      transform: scale(0.12);
       pointer-events: none;
     }
 
@@ -699,11 +745,13 @@
       background: transparent;
       padding: 0;
       transform-style: preserve-3d;
-      transition: transform 0.44s cubic-bezier(0.22, 1, 0.36, 1);
+      -webkit-transform-style: preserve-3d;
+      transition: transform 0.56s cubic-bezier(0.22, 1, 0.36, 1);
+      will-change: transform;
       border-radius: 14px;
     }
     .card-btn.flipped { transform: rotateY(180deg); }
-    .card-btn:hover:not(.flipped):not(:disabled) { transform: translateY(-2px); }
+    .card-btn:hover:not(.flipped):not(:disabled) { transform: translateY(-3px) rotateX(4deg); }
 
     .card-face {
       position: absolute;
@@ -721,7 +769,15 @@
     .card-back {
       color: #fff;
       border: 1px solid rgba(255, 255, 255, 0.28);
-      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.26), inset 0 1px 0 rgba(255, 255, 255, 0.32);
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.26), inset 0 1px 0 rgba(255, 255, 255, 0.34);
+      transform: rotateY(0deg);
+    }
+    .card-back::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(125deg, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0.04) 42%, transparent 62%);
+      pointer-events: none;
     }
     .card-back-num {
       font-size: 24px;
@@ -743,6 +799,7 @@
       text-align: center;
       justify-content: space-between;
       padding: 8px 8px 10px;
+      transition: border-color 0.22s ease, background-color 0.22s ease, box-shadow 0.22s ease;
     }
     .card-front.answer-card {
       background: var(--a-bg);
@@ -948,6 +1005,119 @@
     .badge-emerald { background: rgba(16, 185, 129, 0.22); color: #6ee7b7; }
     .badge-rose { background: rgba(244, 63, 94, 0.22); color: #fda4af; }
 
+    /* Welcome Screen */
+    .welcome-screen {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: calc(100vh - 130px);
+      padding: 20px 8px;
+    }
+    .welcome-card {
+      width: 100%;
+      max-width: 780px;
+      border-radius: 26px;
+      border: 1px solid var(--accent-border);
+      background: var(--panel-bg);
+      padding: clamp(28px, 5vw, 54px) clamp(22px, 4.5vw, 48px);
+      text-align: center;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.42), 0 0 40px var(--bg-glow);
+      position: relative;
+      overflow: hidden;
+    }
+    .welcome-card::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 50% 0%, var(--bg-glow), transparent 65%);
+      pointer-events: none;
+    }
+    .welcome-card > * {
+      position: relative;
+      z-index: 1;
+    }
+    .welcome-emblem {
+      width: 68px;
+      height: 68px;
+      margin: 0 auto 18px;
+      border-radius: 20px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 30px;
+      font-weight: 900;
+      color: #ffffff;
+      border: 1.5px solid rgba(255, 255, 255, 0.34);
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35), 0 0 26px var(--banner-glow);
+    }
+    .welcome-kicker {
+      font-size: clamp(13px, 1.8vw, 17px);
+      margin-bottom: 14px;
+    }
+    .welcome-greeting {
+      margin: 0 auto 14px;
+      font-size: clamp(26px, 4.2vw, 42px);
+      font-weight: 900;
+      line-height: 1.22;
+      letter-spacing: -0.02em;
+      color: var(--text);
+      max-width: 640px;
+    }
+    .welcome-sub {
+      margin: 0 auto 30px;
+      font-size: clamp(14px, 1.5vw, 16px);
+      line-height: 1.6;
+      color: var(--text-2);
+      max-width: 560px;
+    }
+    .welcome-start-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      padding: 16px 42px;
+      border-radius: 16px;
+      border: 1.5px solid rgba(255, 255, 255, 0.32);
+      background: linear-gradient(135deg, var(--primary-bg), var(--primary-hover));
+      color: var(--primary-text);
+      font-family: 'Montserrat', 'Segoe UI', system-ui, sans-serif;
+      font-size: clamp(17px, 2vw, 21px);
+      font-weight: 900;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35), 0 0 28px var(--banner-glow);
+      transition: transform 0.18s ease, box-shadow 0.2s ease, filter 0.18s ease;
+    }
+    .welcome-start-btn:hover {
+      transform: translateY(-2px) scale(1.03);
+      filter: brightness(1.07);
+      box-shadow: 0 16px 38px rgba(0, 0, 0, 0.42), 0 0 38px var(--banner-glow);
+    }
+    .welcome-start-btn:active {
+      transform: scale(0.98);
+    }
+    .welcome-meta {
+      margin-top: 26px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .welcome-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--border);
+      color: var(--text-2);
+      font-size: 12.5px;
+      font-weight: 700;
+    }
+
     /* Fireworks Canvas */
     #fx-canvas {
       position: fixed;
@@ -969,6 +1139,10 @@
         <span class="brand-badge mono" id="brand-badge">6</span>
         <span>MathFlip Pro 6</span>
       </button>
+
+      <div class="header-banner" aria-label="Luyện Tập Toán Với Lật Thẻ Ghép Cặp">
+        <span class="banner-display-text">Luyện Tập Toán Với Lật Thẻ Ghép Cặp</span>
+      </div>
 
       <div class="header-actions">
         <div class="theme-wrap" id="theme-wrap">
@@ -1051,7 +1225,11 @@
             '--team-a-border': '#34d399',
             '--team-b-bg': 'rgba(245, 158, 11, 0.2)',
             '--team-b-border': '#fbbf24',
-            '--toggle-on': '#10b981'
+            '--toggle-on': '#10b981',
+            '--banner-from': '#a7f3d0',
+            '--banner-mid': '#34d399',
+            '--banner-to': '#2dd4bf',
+            '--banner-glow': 'rgba(52, 211, 153, 0.42)'
           },
           tileShades: ['#0f766e', '#059669', '#10b981', '#14b8a6', '#047857', '#22c55e'],
           fireworkColors: ['#10b981', '#34d399', '#22c55e', '#facc15', '#ffffff', '#2dd4bf']
@@ -1094,7 +1272,11 @@
             '--team-a-border': '#38bdf8',
             '--team-b-bg': 'rgba(245, 158, 11, 0.2)',
             '--team-b-border': '#fbbf24',
-            '--toggle-on': '#38bdf8'
+            '--toggle-on': '#38bdf8',
+            '--banner-from': '#67e8f9',
+            '--banner-mid': '#7dd3fc',
+            '--banner-to': '#60a5fa',
+            '--banner-glow': 'rgba(56, 189, 248, 0.45)'
           },
           tileShades: ['#0284c7', '#0369a1', '#06b6d4', '#2563eb', '#0ea5e9', '#1d4ed8'],
           fireworkColors: ['#38bdf8', '#06b6d4', '#60a5fa', '#facc15', '#ffffff', '#22d3ee']
@@ -1137,7 +1319,11 @@
             '--team-a-border': '#e879f9',
             '--team-b-bg': 'rgba(245, 158, 11, 0.2)',
             '--team-b-border': '#fbbf24',
-            '--toggle-on': '#d946ef'
+            '--toggle-on': '#d946ef',
+            '--banner-from': '#f5d0fe',
+            '--banner-mid': '#e879f9',
+            '--banner-to': '#a78bfa',
+            '--banner-glow': 'rgba(232, 121, 249, 0.45)'
           },
           tileShades: ['#7e22ce', '#6d28d9', '#9333ea', '#a855f7', '#c026d3', '#7c3aed'],
           fireworkColors: ['#c084fc', '#e879f9', '#a855f7', '#facc15', '#ffffff', '#f472b6']
@@ -1180,7 +1366,11 @@
             '--team-a-border': '#fbbf24',
             '--team-b-bg': 'rgba(244, 63, 94, 0.2)',
             '--team-b-border': '#fb7185',
-            '--toggle-on': '#f59e0b'
+            '--toggle-on': '#f59e0b',
+            '--banner-from': '#fef08a',
+            '--banner-mid': '#fbbf24',
+            '--banner-to': '#fb923c',
+            '--banner-glow': 'rgba(251, 191, 36, 0.45)'
           },
           tileShades: ['#d97706', '#b45309', '#ea580c', '#f59e0b', '#c2410c', '#d95d16'],
           fireworkColors: ['#f59e0b', '#fb923c', '#facc15', '#f43f5e', '#ffffff', '#fde047']
@@ -1223,7 +1413,11 @@
             '--team-a-border': '#2dd4bf',
             '--team-b-bg': 'rgba(56, 189, 248, 0.2)',
             '--team-b-border': '#38bdf8',
-            '--toggle-on': '#2dd4bf'
+            '--toggle-on': '#2dd4bf',
+            '--banner-from': '#99f6e4',
+            '--banner-mid': '#2dd4bf',
+            '--banner-to': '#38bdf8',
+            '--banner-glow': 'rgba(45, 212, 191, 0.45)'
           },
           tileShades: ['#0d9488', '#0891b2', '#10b981', '#0284c7', '#14b8a6', '#0ea5e9'],
           fireworkColors: ['#2dd4bf', '#38bdf8', '#34d399', '#a7f3d0', '#facc15', '#ffffff']
@@ -1750,7 +1944,7 @@
           return THEMES[t] ? t : 'chalkboard';
         })(),
         records: safeReadStorage(STORAGE_KEYS.RECORDS, {}) || {},
-        view: 'lobby', // 'lobby' | 'playing'
+        view: 'welcome', // 'welcome' | 'lobby' | 'playing'
         lobbyTab: 'play', // 'play' | 'classes'
         selectedLobbyTopic: null, // null | 'all' | topicId
         lastTopicId: 'all',
@@ -1763,6 +1957,7 @@
         showSlotNumbers: true,
 
         // Active Game
+        gameSessionId: 0,
         cards: [],
         activeQuestions: [],
         activeBoardSize: 20,
@@ -1912,8 +2107,10 @@
         if (picked && picked.length >= 6) {
           pool = picked;
           pairTarget = Math.min(15, picked.length);
-          scopeTitle = 'Bộ đề tự chọn kín (' + pairTarget + ' cặp)';
-          scopeId = 'custom-selected';
+          scopeTitle = opts.isRandomDraw
+            ? (topicToUse === 'all' ? 'Tổng hợp tất cả bài Lớp 6' : TOPIC_MAP[topicToUse].name)
+            : 'Bộ đề tự chọn kín (' + pairTarget + ' cặp)';
+          scopeId = opts.isRandomDraw ? topicToUse : 'custom-selected';
         } else {
           pool = topicToUse === 'all'
             ? state.questions
@@ -1936,6 +2133,7 @@
         var clsA = getClassById(state.teamAClassId);
         var clsB = getClassById(state.teamBClassId);
 
+        state.gameSessionId += 1;
         state.lastTopicId = topicToUse;
         state.cards = built.cards;
         state.activeQuestions = built.activeQuestions;
@@ -2150,7 +2348,7 @@
                 renderMain();
               }
             }, MATCH_CELEBRATE_MS);
-          }, 210);
+          }, 420);
         } else {
           // MISMATCH
           if (activePlayer) { activePlayer.attempts += 1; activePlayer.streak = 0; }
@@ -2238,13 +2436,33 @@
               }
               renderMain();
             }, MISMATCH_HOLD_MS);
-          }, 210);
+          }, 420);
         }
       }
 
       // =====================================================================
-      // 6. RENDER LOBBY (2 TABS: CHƠI & DANH SÁCH LỚP) + GAME ARENA
+      // 6. RENDER WELCOME + LOBBY (2 TABS: CHƠI & DANH SÁCH LỚP) + GAME ARENA
       // =====================================================================
+      function renderWelcome() {
+        var t = getTheme();
+        return '<section class="welcome-screen" aria-label="Màn hình chào mừng">' +
+          '<div class="welcome-card">' +
+            '<div class="welcome-emblem mono" style="background:linear-gradient(135deg,' + t.tileShades[0] + ',' + t.tileShades[2] + ')">6</div>' +
+            '<div class="welcome-kicker"><span class="banner-display-text">Luyện Tập Toán Với Lật Thẻ Ghép Cặp</span></div>' +
+            '<h1 class="welcome-greeting">Cùng nhau luyện tập về Toán lớp 6 nhé!</h1>' +
+            '<p class="welcome-sub">Khám phá ' + state.questions.length + ' câu hỏi chuẩn sách Kết nối tri thức qua 5 chuyên đề trọng tâm, thi đua sôi nổi giữa các lớp 6/1 – 6/9 và đổi 5 giao diện rực rỡ bất cứ lúc nào.</p>' +
+            '<button type="button" class="welcome-start-btn" data-enter-lobby="1">' +
+              '<span>▶</span><span>Bắt Đầu</span>' +
+            '</button>' +
+            '<div class="welcome-meta">' +
+              '<span class="welcome-chip">📚 ' + state.questions.length + ' câu hỏi Toán 6</span>' +
+              '<span class="welcome-chip">🎓 9 lớp học (6/1 – 6/9)</span>' +
+              '<span class="welcome-chip">' + t.icon + ' Giao diện: ' + escHtml(t.name) + '</span>' +
+            '</div>' +
+          '</div>' +
+        '</section>';
+      }
+
       function renderLobby() {
         var t = getTheme();
         var activeClass = getClassById(state.activeClassId);
@@ -2369,23 +2587,16 @@
           html += '<section class="panel" style="margin-bottom:18px">' +
             '<div class="flex-between" style="padding-bottom:14px;border-bottom:1px solid rgba(255,255,255,0.1)">' +
               '<div>' +
-                '<h2 style="margin:0;font-size:17px;font-weight:800">🎓 Danh sách Lớp học (6/1 – 6/9) &amp; Chọn Đội Thi Đấu</h2>' +
+                '<h2 style="margin:0;font-size:17px;font-weight:800">🎓 Danh sách Lớp học (6/1 – 6/9)</h2>' +
                 '<div class="text-muted" style="font-size:12.5px;margin-top:4px">Mỗi lớp gồm 5 học sinh luân phiên · Người kiếm nhiều cặp nhất +2 điểm · ' +
                   (leader ? '<strong class="text-amber">Dẫn đầu: ' + escHtml(leader.name) + ' (' + leader.competitionPoints + 'đ)</strong>' : 'Chưa có điểm thi đua') +
                 '</div>' +
               '</div>' +
               '<div class="flex-row">' +
-                '<div class="seg-group">' +
-                  '<button type="button" class="seg-btn ' + (state.gameMode === 'solo' ? 'active' : '') + '" data-set-mode="solo">🎓 1 Lớp (5 HS)</button>' +
-                  '<button type="button" class="seg-btn ' + (state.gameMode === 'teams' ? 'active' : '') + '" data-set-mode="teams">⚔ 2 Lớp đấu nhau</button>' +
-                '</div>' +
                 '<button type="button" class="btn btn-secondary" data-open-class-modal="' + state.activeClassId + '" data-class-tab="leaderboard">🏆 Quản lý lớp &amp; Thi đua</button>' +
-                '<button type="button" class="btn btn-primary" data-lobby-tab="play">▶ Sang tab Chơi</button>' +
               '</div>' +
-            '</div>';
-
-          if (state.gameMode === 'solo') {
-            html += '<div style="margin-top:16px">' +
+            '</div>' +
+            '<div style="margin-top:16px">' +
               '<div class="class-grid-9">' +
               state.classes.map(function (c) {
                 var act = c.id === state.activeClassId;
@@ -2409,43 +2620,8 @@
                 }).join('') +
                 '</div>' +
               '</div>' +
-            '</div>';
-          } else {
-            html += '<div class="versus-grid" style="margin-top:16px">' +
-              '<div class="team-box-a">' +
-                '<div class="flex-between">' +
-                  '<span class="text-accent" style="font-size:13px;font-weight:800">Đội 1 — Chọn lớp</span>' +
-                  '<select class="select" id="select-team-a" style="width:auto;font-weight:800">' +
-                    state.classes.map(function (c) {
-                      return '<option value="' + c.id + '" ' + (c.id === state.teamAClassId ? 'selected' : '') + '>' + escHtml(c.name) + ' (' + c.competitionPoints + 'đ)</option>';
-                    }).join('') +
-                  '</select>' +
-                '</div>' +
-                '<div class="flex-row" style="margin-top:10px">' +
-                  teamAClass.students.map(function (s) {
-                    return '<span class="badge">' + escHtml(s.name) + '</span>';
-                  }).join('') +
-                '</div>' +
-              '</div>' +
-              '<div class="vs-badge mono">VS</div>' +
-              '<div class="team-box-b">' +
-                '<div class="flex-between">' +
-                  '<span class="text-amber" style="font-size:13px;font-weight:800">Đội 2 — Chọn lớp</span>' +
-                  '<select class="select" id="select-team-b" style="width:auto;font-weight:800">' +
-                    state.classes.map(function (c) {
-                      return '<option value="' + c.id + '" ' + (c.id === state.teamBClassId ? 'selected' : '') + '>' + escHtml(c.name) + ' (' + c.competitionPoints + 'đ)</option>';
-                    }).join('') +
-                  '</select>' +
-                '</div>' +
-                '<div class="flex-row" style="margin-top:10px">' +
-                  teamBClass.students.map(function (s) {
-                    return '<span class="badge">' + escHtml(s.name) + '</span>';
-                  }).join('') +
-                '</div>' +
-              '</div>' +
-            '</div>';
-          }
-          html += '</section>';
+            '</div>' +
+          '</section>';
 
           // Directory & Competition Leaderboard across all 9 classes
           html += '<section class="panel">' +
@@ -2492,10 +2668,8 @@
         return html;
       }
 
-      function renderGameArena() {
-        var t = getTheme();
+      function renderArenaTop() {
         var activeClass = getClassById(state.activeClassId);
-        var cols = state.activeBoardSize === 12 ? 4 : state.activeBoardSize === 30 ? 6 : 5;
         var activeTurnStudents = state.gameMode === 'solo'
           ? state.matchPlayers
           : (state.currentTurn === 'A' ? state.matchPlayers.slice(0, 5) : state.matchPlayers.slice(5, 10));
@@ -2572,8 +2746,16 @@
           '</div>' +
         '</div>';
 
-        // Cards Grid
-        html += '<div class="board-grid cols-' + cols + '">';
+        return html;
+      }
+
+      function renderGameArena() {
+        var t = getTheme();
+        var cols = state.activeBoardSize === 12 ? 4 : state.activeBoardSize === 30 ? 6 : 5;
+        var html = '<div id="arena-top">' + renderArenaTop() + '</div>';
+
+        // Cards Grid (mounted once per gameSessionId so CSS 3D flip transitions animate smoothly!)
+        html += '<div class="board-grid cols-' + cols + '" id="arena-board" data-session-id="' + state.gameSessionId + '">';
         state.cards.forEach(function (c) {
           var shade = getTileShade(t, c.slotNumber, cols);
           var isLong = c.content.length > 26;
@@ -2584,7 +2766,7 @@
           if (c.isMismatched) frontClasses += ' mismatched';
           if (c.hintTurnsLeft > 0 && !c.isSelected && !c.isMatching) frontClasses += ' hinted';
 
-          html += '<div class="card-slot ' + (c.isMatched ? 'vanished' : '') + (c.isMismatched ? ' shake-wrap' : '') + '">' +
+          html += '<div class="card-slot ' + (c.isMatched ? 'vanished' : '') + (c.isMismatched ? ' shake-wrap' : '') + '" data-slot-uid="' + escHtml(c.uid) + '">' +
             '<button type="button" class="card-btn ' + (c.isFlipped ? 'flipped' : '') + '" data-card-uid="' + escHtml(c.uid) + '" ' + (c.isMatched ? 'disabled' : '') + '>' +
               '<div class="card-face card-back" style="background:linear-gradient(145deg,' + shade + ', rgba(0,0,0,0.28) 140%)">' +
                 (state.showSlotNumbers
@@ -2594,18 +2776,81 @@
               '<div class="' + frontClasses + '">' +
                 '<div class="card-top-meta">' +
                   '<span style="color:' + (c.kind === 'answer' ? 'var(--a-label)' : 'var(--q-label)') + '">' + (c.kind === 'answer' ? 'ĐÁP ÁN' : 'CÂU HỎI') + '</span>' +
-                  (c.hintTurnsLeft > 0
+                  '<span class="card-meta-right">' + (c.hintTurnsLeft > 0
                     ? '<span class="hint-tag">GỢI Ý · ' + c.hintTurnsLeft + '</span>'
-                    : '<span class="mono" style="opacity:.55">#' + c.slotNumber + '</span>') +
+                    : '<span class="mono" style="opacity:.55">#' + c.slotNumber + '</span>') + '</span>' +
                 '</div>' +
                 '<div class="card-content ' + (isLong ? 'long' : (c.kind === 'answer' ? 'answer-big' : '')) + '">' + escHtml(c.content) + '</div>' +
-                (c.isMismatched ? '<div class="countdown-track"><div class="countdown-fill"></div></div>' : '') +
+                '<div class="card-countdown-host">' + (c.isMismatched ? '<div class="countdown-track"><div class="countdown-fill"></div></div>' : '') + '</div>' +
               '</div>' +
             '</button>' +
           '</div>';
         });
         html += '</div>';
         return html;
+      }
+
+      function syncGameBoardDOM() {
+        var board = document.getElementById('arena-board');
+        if (!board) return false;
+        if (board.getAttribute('data-session-id') !== String(state.gameSessionId)) return false;
+
+        var topEl = document.getElementById('arena-top');
+        if (topEl) topEl.innerHTML = renderArenaTop();
+
+        var t = getTheme();
+        var cols = state.activeBoardSize === 12 ? 4 : state.activeBoardSize === 30 ? 6 : 5;
+
+        state.cards.forEach(function (c) {
+          var slot = board.querySelector('[data-slot-uid="' + c.uid + '"]');
+          if (!slot) return;
+
+          slot.classList.toggle('vanished', Boolean(c.isMatched));
+          slot.classList.toggle('shake-wrap', Boolean(c.isMismatched));
+
+          var btn = slot.querySelector('.card-btn');
+          if (btn) {
+            btn.classList.toggle('flipped', Boolean(c.isFlipped));
+            btn.disabled = Boolean(c.isMatched);
+          }
+
+          var back = slot.querySelector('.card-back');
+          if (back) {
+            var shade = getTileShade(t, c.slotNumber, cols);
+            back.style.background = 'linear-gradient(145deg,' + shade + ', rgba(0,0,0,0.28) 140%)';
+            var wantBackHtml = state.showSlotNumbers
+              ? '<span class="card-back-num mono">' + c.slotNumber + '</span>'
+              : '<span class="card-back-mark">?</span>';
+            if (back.innerHTML !== wantBackHtml) back.innerHTML = wantBackHtml;
+          }
+
+          var front = slot.querySelector('.card-front');
+          if (front) {
+            front.classList.toggle('selected', Boolean(c.isSelected));
+            front.classList.toggle('matching', Boolean(c.isMatching));
+            front.classList.toggle('mismatched', Boolean(c.isMismatched));
+            front.classList.toggle('hinted', Boolean(c.hintTurnsLeft > 0 && !c.isSelected && !c.isMatching));
+
+            var metaRight = front.querySelector('.card-meta-right');
+            if (metaRight) {
+              var wantMeta = c.hintTurnsLeft > 0
+                ? '<span class="hint-tag">GỢI Ý · ' + c.hintTurnsLeft + '</span>'
+                : '<span class="mono" style="opacity:.55">#' + c.slotNumber + '</span>';
+              if (metaRight.innerHTML !== wantMeta) metaRight.innerHTML = wantMeta;
+            }
+
+            var cdHost = front.querySelector('.card-countdown-host');
+            if (cdHost) {
+              var hasBar = cdHost.children.length > 0;
+              if (c.isMismatched && !hasBar) {
+                cdHost.innerHTML = '<div class="countdown-track"><div class="countdown-fill"></div></div>';
+              } else if (!c.isMismatched && hasBar) {
+                cdHost.innerHTML = '';
+              }
+            }
+          }
+        });
+        return true;
       }
 
       // =====================================================================
@@ -2634,6 +2879,8 @@
 
           var search = (m.search || '').trim().toLowerCase();
           var filteredPool = search ? pool.filter(function (q) { return q.question.toLowerCase().indexOf(search) !== -1; }) : pool;
+          var isReadyToEnter = pickedIds.length >= 6 && pickedIds.length <= 15 && conflictCount === 0;
+          var currentPairsTarget = state.boardSize === 12 ? 6 : state.boardSize === 30 ? 15 : 10;
 
           var html = '<div class="modal-backdrop" data-close-backdrop="1"><div class="modal-box wide">' +
             '<div class="modal-head">' +
@@ -2646,12 +2893,8 @@
             '<div class="modal-body">' +
               '<div class="flex-between" style="margin-bottom:14px">' +
                 '<div class="seg-group">' +
-                  '<button type="button" class="seg-btn ' + (m.tab === 'random' ? 'active' : '') + '" data-prep-tab="random">🎲 Chơi ngẫu nhiên</button>' +
+                  '<button type="button" class="seg-btn ' + (m.tab === 'play' ? 'active' : '') + '" data-prep-tab="play">▶ Chơi</button>' +
                   '<button type="button" class="seg-btn ' + (m.tab === 'pick' ? 'active' : '') + '" data-prep-tab="pick">🎯 Tự chọn câu hỏi (Ẩn đáp án)</button>' +
-                '</div>' +
-                '<div class="seg-group">' +
-                  '<button type="button" class="seg-btn ' + (state.gameMode === 'solo' ? 'active' : '') + '" data-prep-mode="solo">🎓 1 Lớp (5 HS)</button>' +
-                  '<button type="button" class="seg-btn ' + (state.gameMode === 'teams' ? 'active' : '') + '" data-prep-mode="teams">⚔ 2 Lớp đấu nhau</button>' +
                 '</div>' +
               '</div>';
 
@@ -2684,7 +2927,7 @@
             '</div>';
           }
 
-          if (m.tab === 'random') {
+          if (m.tab === 'play') {
             html += '<div class="subpanel">' +
               '<div style="font-size:13px;font-weight:800;margin-bottom:10px">Chọn quy mô bàn chơi (100% đáp án không trùng nhau):</div>' +
               '<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px">' +
@@ -2698,15 +2941,17 @@
                   '</button>';
                 }).join('') +
               '</div>' +
+              '<div style="margin-top:14px;padding-top:12px;border-top:1px solid rgba(255,255,255,0.09)">' +
+                (isReadyToEnter
+                  ? '<div style="font-size:12.5px;font-weight:700" class="text-emerald">✓ Đã sẵn sàng <strong>' + pickedIds.length + ' cặp câu hỏi</strong> (' + (pickedIds.length * 2) + ' mảnh · ẩn đáp án). Bấm <strong>Vào bàn chơi</strong> để bắt đầu!</div>'
+                  : '<div style="font-size:12.5px;font-weight:700" class="text-amber">⚠ Chưa có bộ câu hỏi (cần 6–15 cặp). Hãy bấm <strong>Random câu hỏi</strong> bên dưới hoặc sang <strong>Tự chọn câu hỏi</strong> để mở khóa nút Vào bàn chơi.</div>') +
+              '</div>' +
             '</div>';
           } else {
             html += '<div class="subpanel">' +
-              '<div class="flex-between" style="margin-bottom:10px">' +
+              '<div class="flex-between" style="margin-bottom:10px;gap:8px">' +
                 '<input type="text" class="input" id="prep-search" placeholder="Tìm nhanh theo nội dung câu hỏi..." value="' + escHtml(m.search || '') + '" style="max-width:340px" />' +
-                '<div class="flex-row">' +
-                  '<span class="badge ' + (pickedIds.length >= 6 && pickedIds.length <= 15 && conflictCount === 0 ? 'badge-emerald' : 'badge-amber') + '">Đã chọn: ' + pickedIds.length + ' / tối đa 15 cặp</span>' +
-                  '<button type="button" class="btn btn-secondary" style="padding:6px 10px;font-size:11.5px" data-prep-clear="1">Bỏ chọn hết</button>' +
-                '</div>' +
+                '<span class="badge ' + (isReadyToEnter ? 'badge-emerald' : 'badge-amber') + '">Đã chọn: ' + pickedIds.length + ' / 6–15 cặp</span>' +
               '</div>' +
               (conflictCount > 0 ? '<div class="badge badge-rose" style="margin-bottom:10px;display:block;padding:8px 10px">⚠ Có ' + conflictCount + ' câu đang bị trùng đáp án với nhau (đáp án vẫn được giữ bí mật) — hãy bỏ bớt 1 câu đánh dấu đỏ!</div>' : '') +
               '<div style="max-height:290px;overflow-y:auto;display:flex;flex-direction:column;gap:6px">' +
@@ -2725,9 +2970,10 @@
 
           html += '</div><div class="modal-foot">' +
             '<button type="button" class="btn btn-secondary" data-close-modal="1">Đóng</button>' +
-            (m.tab === 'random'
-              ? '<button type="button" class="btn btn-primary" data-launch-random="1">🎲 Bốc ngẫu nhiên &amp; Vào bàn chơi</button>'
-              : '<button type="button" class="btn btn-primary" data-launch-picked="1" ' + (pickedIds.length >= 6 && pickedIds.length <= 15 && conflictCount === 0 ? '' : 'disabled') + '>🎯 Chơi với ' + pickedIds.length + ' cặp đã chọn</button>') +
+            '<div class="flex-row">' +
+              '<button type="button" class="btn btn-secondary" data-prep-random-pick="' + currentPairsTarget + '" ' + (pool.length < currentPairsTarget ? 'disabled' : '') + '>🎲 Random câu hỏi</button>' +
+              '<button type="button" class="btn ' + (isReadyToEnter ? 'btn-primary' : 'btn-start-locked') + '" data-launch-board="1" ' + (isReadyToEnter ? '' : 'disabled') + '>▶ Vào bàn chơi</button>' +
+            '</div>' +
           '</div></div></div>';
 
           root.innerHTML = html;
@@ -2974,7 +3220,15 @@
 
       function renderMain() {
         var main = document.getElementById('app-main');
-        main.innerHTML = state.view === 'lobby' ? renderLobby() : renderGameArena();
+        if (state.view === 'welcome') {
+          main.innerHTML = renderWelcome();
+        } else if (state.view === 'lobby') {
+          main.innerHTML = renderLobby();
+        } else {
+          if (!syncGameBoardDOM()) {
+            main.innerHTML = renderGameArena();
+          }
+        }
       }
 
       function render() {
@@ -3035,6 +3289,12 @@
         var target = e.target;
         var el;
 
+        if ((el = target.closest('[data-enter-lobby]'))) {
+          fx.playFlip();
+          state.view = 'lobby';
+          renderMain();
+          return;
+        }
         if ((el = target.closest('[data-lobby-tab]'))) {
           state.lobbyTab = el.getAttribute('data-lobby-tab');
           renderMain();
@@ -3048,7 +3308,7 @@
         }
         if ((el = target.closest('#btn-start-play'))) {
           if (state.selectedLobbyTopic) {
-            state.modal = { type: 'prepare', topicId: state.selectedLobbyTopic, tab: 'random', pickedMap: {}, search: '' };
+            state.modal = { type: 'prepare', topicId: state.selectedLobbyTopic, tab: 'play', pickedMap: {}, pickedByRandom: false, search: '' };
             renderModal();
           }
           return;
@@ -3184,25 +3444,45 @@
             renderModal();
             return;
           }
-          if ((el = target.closest('[data-prep-clear]'))) {
-            state.modal.pickedMap = {};
+          if ((el = target.closest('[data-prep-random-pick]'))) {
+            var wantCount = Number(el.getAttribute('data-prep-random-pick')) || 10;
+            var randPool = state.modal.topicId === 'all'
+              ? state.questions
+              : state.questions.filter(function (q) { return q.topicId === state.modal.topicId; });
+            var builtPick = buildUniqueBoard(randPool, wantCount);
+            var nextMap = {};
+            builtPick.activeQuestions.forEach(function (q) { nextMap[q.id] = true; });
+            state.modal.pickedMap = nextMap;
+            state.modal.pickedByRandom = true;
+            state.boardSize = builtPick.activeQuestions.length <= 6 ? 12 : builtPick.activeQuestions.length <= 10 ? 20 : 30;
+            state.modal.tab = 'play';
+            fx.playFlip();
+            showToast('Đã bốc ngẫu nhiên ' + builtPick.activeQuestions.length + ' cặp câu hỏi! Bấm Vào bàn chơi để bắt đầu.');
             renderModal();
             return;
           }
-          if ((el = target.closest('[data-launch-random]'))) {
-            state.customPickedQuestions = null;
-            var tid = state.modal.topicId;
-            startGame({ topicOverride: tid, pickedQuestions: null, sizeOverride: state.boardSize });
+          if ((el = target.closest('[data-prep-clear]'))) {
+            state.modal.pickedMap = {};
+            state.modal.pickedByRandom = false;
+            renderModal();
             return;
           }
-          if ((el = target.closest('[data-launch-picked]'))) {
+          if ((el = target.closest('[data-launch-board]'))) {
             var pm = state.modal.pickedMap || {};
             var chosen = state.questions.filter(function (q) { return pm[q.id]; });
-            if (chosen.length < 6) return;
+            if (chosen.length < 6 || chosen.length > 15) return;
+            var ansCheck = {};
+            for (var ci = 0; ci < chosen.length; ci++) {
+              var ak = normalizeText(chosen[ci].answer);
+              if (ansCheck[ak]) return;
+              ansCheck[ak] = true;
+            }
             var resolvedSz = chosen.length <= 6 ? 12 : chosen.length <= 10 ? 20 : 30;
+            var tid = state.modal.topicId;
+            var wasRandom = Boolean(state.modal.pickedByRandom);
             state.boardSize = resolvedSz;
-            state.customPickedQuestions = chosen;
-            startGame({ pickedQuestions: chosen, sizeOverride: resolvedSz });
+            state.customPickedQuestions = wasRandom ? null : chosen;
+            startGame({ topicOverride: tid, pickedQuestions: chosen, sizeOverride: resolvedSz, isRandomDraw: wasRandom });
             return;
           }
         }
@@ -3331,6 +3611,7 @@
             }
             pm[id] = t.checked;
             state.modal.pickedMap = pm;
+            state.modal.pickedByRandom = false;
             renderModal();
           }
         }
