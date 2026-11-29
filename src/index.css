@@ -1,0 +1,131 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    scroll-behavior: smooth;
+  }
+
+  h1, h2, h3 {
+    text-wrap: balance;
+  }
+}
+
+/* 3D Card Flip Mechanics */
+.card-scene {
+  perspective: 1000px;
+}
+
+.card-inner {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  transition: transform 0.44s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+
+.card-inner.is-flipped {
+  transform: rotateY(180deg);
+}
+
+.card-face {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.card-face-front {
+  transform: rotateY(180deg);
+}
+
+/* Mismatch shake animation */
+@keyframes card-shake {
+  0%, 100% {
+    transform: translateX(0);
+  }
+  16% {
+    transform: translateX(-7px) rotate(-1.4deg);
+  }
+  32% {
+    transform: translateX(7px) rotate(1.4deg);
+  }
+  48% {
+    transform: translateX(-5px) rotate(-1deg);
+  }
+  64% {
+    transform: translateX(5px) rotate(1deg);
+  }
+  80% {
+    transform: translateX(-2px);
+  }
+}
+
+.animate-card-shake {
+  animation: card-shake 0.44s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+}
+
+/* Match victory pop before vanishing */
+@keyframes card-match-celebrate {
+  0% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.06);
+  }
+  100% {
+    transform: scale(1.02);
+  }
+}
+
+.animate-card-celebrate {
+  animation: card-match-celebrate 0.38s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* 2.3s Mismatch countdown progress bar */
+@keyframes mismatch-countdown {
+  from {
+    transform: scaleX(1);
+  }
+  to {
+    transform: scaleX(0);
+  }
+}
+
+.animate-mismatch-countdown {
+  transform-origin: left center;
+  animation: mismatch-countdown 2300ms linear forwards;
+}
+
+/* Subtle card back geometric lattice overlay */
+.card-back-lattice {
+  background-image:
+    radial-gradient(rgba(255, 255, 255, 0.16) 1px, transparent 1px),
+    linear-gradient(
+      135deg,
+      rgba(255, 255, 255, 0.06) 25%,
+      transparent 25%,
+      transparent 50%,
+      rgba(255, 255, 255, 0.06) 50%,
+      rgba(255, 255, 255, 0.06) 75%,
+      transparent 75%,
+      transparent
+    );
+  background-size: 14px 14px, 24px 24px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card-inner {
+    transition: transform 0.15s ease;
+  }
+  .animate-card-shake,
+  .animate-card-celebrate {
+    animation: none;
+  }
+}

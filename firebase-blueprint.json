@@ -1,0 +1,243 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Stores an authenticated user's display name and MathFlip Pro 6 theme/audio preferences.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "Immutable Firebase Auth UID matching the document ID.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "description": "User display name shown in the sync badge.",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "themeId": {
+          "type": "string",
+          "description": "Selected visual theme ID.",
+          "enum": ["chalkboard", "ocean", "cosmos", "library", "aurora"],
+          "maxLength": 32
+        },
+        "isMuted": {
+          "type": "boolean",
+          "description": "Whether Web Audio sound effects are muted."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the user profile was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the user profile was last updated."
+        }
+      },
+      "required": ["uid", "displayName", "themeId", "isMuted", "createdAt", "updatedAt"]
+    },
+    "UserQuestion": {
+      "title": "UserQuestion",
+      "description": "A Math 6 question-answer pair stored in a user's personal cloud question bank.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "description": "Immutable Firebase Auth UID of the question owner.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_-]+$"
+        },
+        "topicId": {
+          "type": "string",
+          "description": "Math 6 curriculum topic identifier.",
+          "enum": ["hinh-hoc", "so-nguyen", "ucln-bcnn", "phan-so", "tim-x"],
+          "maxLength": 32
+        },
+        "question": {
+          "type": "string",
+          "description": "Question prompt or mathematical expression.",
+          "minLength": 1,
+          "maxLength": 240
+        },
+        "answer": {
+          "type": "string",
+          "description": "Unique answer paired with the question.",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the question was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the question was last updated."
+        }
+      },
+      "required": ["ownerId", "topicId", "question", "answer", "createdAt", "updatedAt"]
+    },
+    "PersonalRecordDoc": {
+      "title": "PersonalRecordDoc",
+      "description": "A user's best completion time and move count for a specific topic and board size.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "description": "Immutable Firebase Auth UID of the record owner.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_-]+$"
+        },
+        "scopeId": {
+          "type": "string",
+          "description": "Topic filter ID or custom-selected scope identifier.",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_-]+$"
+        },
+        "boardSize": {
+          "type": "integer",
+          "description": "Board card count (12, 20, or 30).",
+          "enum": [12, 20, 30]
+        },
+        "bestTimeSeconds": {
+          "type": "integer",
+          "description": "Best completion duration in seconds."
+        },
+        "bestMoves": {
+          "type": "integer",
+          "description": "Fewest flip turns used to clear the board."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the record was first saved."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the record was last improved."
+        }
+      },
+      "required": [
+        "ownerId",
+        "scopeId",
+        "boardSize",
+        "bestTimeSeconds",
+        "bestMoves",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ClassRoomDoc": {
+      "title": "ClassRoomDoc",
+      "description": "A Grade 6 class (6/1 to 6/9) with 5 students and competition leaderboard stats.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "description": "Immutable Firebase Auth UID of the teacher/owner.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_-]+$"
+        },
+        "classId": {
+          "type": "string",
+          "description": "Immutable class identifier from 6-1 to 6-9.",
+          "enum": ["6-1", "6-2", "6-3", "6-4", "6-5", "6-6", "6-7", "6-8", "6-9"],
+          "maxLength": 16
+        },
+        "name": {
+          "type": "string",
+          "description": "Class display name (e.g., Lớp 6/1).",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "shortName": {
+          "type": "string",
+          "description": "Short class label (e.g., 6/1).",
+          "minLength": 1,
+          "maxLength": 16
+        },
+        "competitionPoints": {
+          "type": "integer",
+          "description": "Accumulated class competition points."
+        },
+        "wins": {
+          "type": "integer",
+          "description": "Total inter-class match victories."
+        },
+        "gamesPlayed": {
+          "type": "integer",
+          "description": "Total matches played by this class."
+        },
+        "note": {
+          "type": "string",
+          "description": "Teacher note or class motto.",
+          "maxLength": 160
+        },
+        "students": {
+          "type": "array",
+          "description": "Strictly bounded array of 5 student objects (id, name, bonusPoints, matchesWon)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the class document was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the class document was last updated."
+        }
+      },
+      "required": [
+        "ownerId",
+        "classId",
+        "name",
+        "shortName",
+        "competitionPoints",
+        "wins",
+        "gamesPlayed",
+        "note",
+        "students",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": {
+        "$ref": "#/entities/UserProfile"
+      },
+      "description": "Authenticated user profile and MathFlip Pro 6 preferences."
+    },
+    "/users/{userId}/questions/{questionId}": {
+      "schema": {
+        "$ref": "#/entities/UserQuestion"
+      },
+      "description": "Personal cloud question bank items owned by the authenticated user."
+    },
+    "/users/{userId}/records/{recordId}": {
+      "schema": {
+        "$ref": "#/entities/PersonalRecordDoc"
+      },
+      "description": "Personal best solo records per topic and board size owned by the authenticated user."
+    },
+    "/users/{userId}/classes/{classId}": {
+      "schema": {
+        "$ref": "#/entities/ClassRoomDoc"
+      },
+      "description": "Grade 6 classes (6/1 to 6/9) with 5 students each and competition leaderboard points."
+    }
+  }
+}
