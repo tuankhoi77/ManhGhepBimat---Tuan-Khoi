@@ -2944,7 +2944,7 @@
               '<div style="margin-top:14px;padding-top:12px;border-top:1px solid rgba(255,255,255,0.09)">' +
                 (isReadyToEnter
                   ? '<div style="font-size:12.5px;font-weight:700" class="text-emerald">✓ Đã sẵn sàng <strong>' + pickedIds.length + ' cặp câu hỏi</strong> (' + (pickedIds.length * 2) + ' mảnh · ẩn đáp án). Bấm <strong>Vào bàn chơi</strong> để bắt đầu!</div>'
-                  : '<div style="font-size:12.5px;font-weight:700" class="text-amber">⚠ Chưa có bộ câu hỏi (cần 6–15 cặp). Hãy bấm <strong>Random câu hỏi</strong> bên dưới hoặc sang <strong>Tự chọn câu hỏi</strong> để mở khóa nút Vào bàn chơi.</div>') +
+                  : '<div style="font-size:12.5px;font-weight:700" class="text-amber">⚠ Chưa có bộ câu hỏi (cần 6–15 cặp). Hãy sang tab <strong>Tự chọn câu hỏi (Ẩn đáp án)</strong> để chọn đủ câu hoặc bấm <strong>Random câu hỏi</strong>, sau đó bấm <strong>Vào bàn chơi</strong>.</div>') +
               '</div>' +
             '</div>';
           } else {
@@ -2971,7 +2971,9 @@
           html += '</div><div class="modal-foot">' +
             '<button type="button" class="btn btn-secondary" data-close-modal="1">Đóng</button>' +
             '<div class="flex-row">' +
-              '<button type="button" class="btn btn-secondary" data-prep-random-pick="' + currentPairsTarget + '" ' + (pool.length < currentPairsTarget ? 'disabled' : '') + '>🎲 Random câu hỏi</button>' +
+              (m.tab === 'pick'
+                ? '<button type="button" class="btn btn-secondary" data-prep-random-pick="' + currentPairsTarget + '" ' + (pool.length < currentPairsTarget ? 'disabled' : '') + '>🎲 Random câu hỏi</button>'
+                : '') +
               '<button type="button" class="btn ' + (isReadyToEnter ? 'btn-primary' : 'btn-start-locked') + '" data-launch-board="1" ' + (isReadyToEnter ? '' : 'disabled') + '>▶ Vào bàn chơi</button>' +
             '</div>' +
           '</div></div></div>';
